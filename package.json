@@ -9,7 +9,7 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "audit": "node src/cli.js audit",
-    "build:web": "esbuild web/app.js --bundle --minify --format=esm --platform=browser --target=es2020 --outfile=docs/assets/app.js",
+    "build:web": "esbuild web/index.jsx --bundle --minify --format=esm --platform=browser --target=es2020 --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --loader:.woff2=file --asset-names=fonts/[name]-[hash] --entry-names=app --outdir=docs/assets",
     "demo": "node scripts/demo-testnet.js",
     "demo:setup": "node scripts/demo-testnet.js --setup-only"
   },
@@ -18,12 +18,14 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@stellar/stellar-sdk": "^17.5.0"
+    "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource/inconsolata": "^6.0.0",
+    "@stellar/design-system": "^4.0.3",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@fontsource-variable/public-sans": "^5.3.1",
-    "@fontsource-variable/source-serif-4": "^5.3.2",
-    "@fontsource/ibm-plex-mono": "^5.3.2",
     "esbuild": "^0.28.2"
   }
 }

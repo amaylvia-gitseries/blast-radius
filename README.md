@@ -4,7 +4,7 @@ Paste a Stellar address. See who can move or take over the money in it, what a l
 
 Built for Stellar Hacks: Full Orbit (14 to 29 December 2026). Read-only: it never asks for a secret key.
 
-- Site: https://amaylvia-gitseries.github.io/blast-radius/
+- App: https://amaylvia-gitseries.github.io/blast-radius/ (built on the [Stellar Design System](https://design-system.stellar.org/), dark theme by default)
 - Testnet record with transaction hashes: [TESTNET-PROOF.md](TESTNET-PROOF.md)
 - Demo script and research with links: [PLAN.md](PLAN.md)
 
@@ -63,24 +63,22 @@ npm run demo            # setup, audit, fix, audit again; writes TESTNET-PROOF.m
 npm run demo:setup      # only the setup, to try the fix by hand in Stellar Lab
 ```
 
-Run the website locally. It is plain HTML and one script, no server code:
+Run the app locally. It is a static React app built on the Stellar Design System, with no server code. The built files are committed in `docs/`, so this step is only needed after you change `web/`:
 
 ```sh
 npm run build:web
 cd docs && python3 -m http.server 8765      # open http://localhost:8765
 ```
 
-To host it, serve the `docs` folder (GitHub Pages: branch `main`, folder `/docs`).
+To host it, serve the `docs` folder (GitHub Pages: branch `main`, folder `/docs`). Screens are `#/audit` and `#/examples`, and every result has a link you can share.
 
 ## How to check it
 
 - `TESTNET-PROOF.md` lists every transaction of the demo run. Open any hash in a public explorer.
 - The audit of the demo vault can be repeated with the command at the bottom of that file.
-- The site's Examples page loads the same record from `docs/assets/proof.json`.
+- The app's Examples page loads the same record from `docs/assets/proof.json`.
 
 ## What is not covered
-
-Also on the site's Limits page.
 
 - Allowances are read only for the token and spender pairs you list. Finding unknown spenders is not built.
 - Claimable balances, the fifth pattern in Stellar's guide, are not checked.
@@ -92,16 +90,16 @@ Also on the site's Limits page.
 ## Disclosures
 
 - The code was written with Claude (Anthropic) during the hackathon window. The automated tests use built ledger data. A live run on Stellar testnet, made on 26 December 2026, is recorded in TESTNET-PROOF.md.
-- Dependencies: [`@stellar/stellar-sdk`](https://github.com/stellar/js-stellar-sdk) (Apache-2.0) for XDR and RPC, and [`esbuild`](https://esbuild.github.io/) to bundle the site.
-- Fonts, self-hosted, SIL Open Font License: Source Serif 4, Public Sans, IBM Plex Mono (via Fontsource).
-- Stellar's guide is paraphrased on the site and here, with links. It is not copied.
+- Dependencies: [`@stellar/stellar-sdk`](https://github.com/stellar/js-stellar-sdk) (Apache-2.0) for XDR and RPC, [`@stellar/design-system`](https://github.com/stellar/stellar-design-system) (Apache-2.0) and React for the interface, and [`esbuild`](https://esbuild.github.io/) to bundle the app.
+- Fonts, self-hosted, SIL Open Font License: Inter and Inconsolata (via Fontsource), the pair the design system uses.
+- Stellar's guide is paraphrased here, with links. It is not copied.
 
 ## Layout
 
 ```
 src/        audit logic (classic accounts, allowances, worst case, fix builder), CLI
-web/        browser code (rendering, radius diagram, page wiring)
-docs/       the website, served as static files
+web/        the React app: screens, results tabs, radius diagram, audit client
+docs/       the built app, served as static files
 scripts/    demo-testnet.js, the live testnet run
 test/       tests
 examples/   saved accounts for the examples page and offline use
