@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who can move the money in your Stellar account? | Blast Radius</title>
+  <meta name="description" content="Read a Stellar account&#x27;s signers, thresholds and token allowances and see who can move or take over the funds.">
+  <link rel="preload" href="assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Blast Radius</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="audit.html">Audit</a>
+        <a href="why.html">Why</a>
+        <a href="how-it-works.html">How it works</a>
+        <a href="examples.html">Examples</a>
+        <a href="limits.html">Limits</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap">
+      <section class="hero">
+        <div>
+          <h1>Who can move the money in your Stellar account?</h1>
+          <p class="lede">Paste an address. Blast Radius reads the public ledger and shows every key that can send funds, every key that can take the account over, and every spender holding an open token allowance.</p>
+          <form id="check-form" novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="account">Account address</label>
+            <input id="account" name="account" class="address" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="G..." aria-describedby="account-error">
+            <p class="field-error" id="account-error" data-error-for="account" hidden></p>
+          </div>
+          <div class="field">
+            <label for="network">Network</label>
+            <select id="network" name="network">
+              <option value="testnet">Testnet</option>
+              <option value="mainnet">Mainnet</option>
+            </select>
+          </div>
+        </div>
+            <button class="button" type="submit">Check account</button>
+            <p class="small" style="margin-top:14px">Read-only. The only requests it makes go to the Stellar RPC server. Mainnet checks ask for your own RPC address on the next page.</p>
+          </form>
+        </div>
+        <figure class="sample" id="sample">
+          <figcaption>A sample account, not live. One spare signer sits on the innermost ring because it can change who controls the account. <a href="how-it-works.html#picture">How to read the picture</a>.</figcaption>
+        </figure>
+      </section>
+
+      <section class="section" aria-labelledby="checks">
+        <h2 id="checks">What it checks</h2>
+        <dl class="rows">
+          <div>
+            <dt>Signers and thresholds</dt>
+            <dd>Every key on the account, how much weight each carries, and whether that weight alone is enough to send payments or to take the account over. The account's own master key is counted too, even though the ledger stores it apart from the signer list.</dd>
+          </div>
+          <div>
+            <dt>Token allowances</dt>
+            <dd>For the tokens and spenders you name, whether the spender holds an open allowance. An allowance lets a spender pull tokens later without asking the owner to sign again.</dd>
+          </div>
+          <div>
+            <dt>Issuer powers</dt>
+            <dd>Whether the issuer of an asset you hold can claw it back or freeze your trustline.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="section" aria-labelledby="why">
+        <h2 id="why">Why it exists</h2>
+        <p class="lede" style="max-width:62ch">Stellar's own guide for letting an agent spend your money says each way of doing it has a different worst case, and tells you to work it out by hand from raw ledger bytes. This does that check, shows the worst case, and builds the fix. <a href="why.html">Read the story</a>, or see <a href="examples.html">the transactions that prove it</a>.</p>
+      </section>
+
+      <section class="section" aria-labelledby="try">
+        <h2 id="try">No address to hand?</h2>
+        <p class="small" style="max-width:62ch">Open a saved example to see how a report reads. These run from files stored on this site, not from the live network.</p>
+        <ul class="link-list">
+          <li><a href="audit.html?example=co-signed-vault"><span class="name">Co-signed vault</span><span>Two keys must agree before any payment. Nothing is flagged.</span></a></li>
+          <li><a href="audit.html?example=agent-can-pay"><span class="name">Agent that can pay</span><span>A spare signer can send funds without the owner.</span></a></li>
+          <li><a href="audit.html?example=agent-takeover"><span class="name">Agent that can take over</span><span>A signer can change who controls the account, including removing the owner.</span></a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Blast Radius reads public Stellar ledger data and nothing else. It never asks for a secret key and has no server of its own. Built for Stellar Hacks: Full Orbit.</p>
+      <ul>
+        <li><a href="https://github.com/amaylvia-gitseries/blast-radius">Source code on GitHub</a></li>
+        <li><a href="https://developers.stellar.org/docs/learn/fundamentals/transactions/signatures-multisig">Stellar docs: signatures and multisig</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>

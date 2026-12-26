@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Examples | Blast Radius</title>
+  <meta name="description" content="Saved example reports and the testnet transactions behind a live run.">
+  <link rel="preload" href="assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="examples">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Blast Radius</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="audit.html">Audit</a>
+        <a href="why.html">Why</a>
+        <a href="how-it-works.html">How it works</a>
+        <a href="examples.html" aria-current="page">Examples</a>
+        <a href="limits.html">Limits</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap">
+      <div class="page-head">
+        <h1>Examples</h1>
+        <p class="lede">Try a report without an address, then see the transactions behind a live testnet run.</p>
+      </div>
+    </div>
+    <div class="wrap page-body">
+      <section aria-labelledby="saved">
+        <h2 id="saved" style="margin-bottom:8px">Saved accounts</h2>
+        <p class="small" style="max-width:62ch">These run from files stored on this site, not from the live network. The addresses are samples.</p>
+        <ul class="link-list">
+          <li><a href="audit.html?example=co-signed-vault"><span class="name">Co-signed vault</span><span>Two keys must agree before any payment. Nothing is flagged.</span></a></li>
+          <li><a href="audit.html?example=agent-can-pay"><span class="name">Agent that can pay</span><span>A spare signer can send funds without the owner.</span></a></li>
+          <li><a href="audit.html?example=agent-takeover"><span class="name">Agent that can take over</span><span>A signer can change who controls the account, including removing the owner.</span></a></li>
+        </ul>
+      </section>
+
+      <section class="section" aria-labelledby="proof-title">
+        <h2 id="proof-title" style="margin-bottom:8px">Testnet record</h2>
+        <p style="max-width:62ch">Real accounts created on Stellar testnet for this project. Each transaction can be opened in a public block explorer, and each account can be audited live.</p>
+        <div id="proof"><p class="small">Loading...</p></div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Blast Radius reads public Stellar ledger data and nothing else. It never asks for a secret key and has no server of its own. Built for Stellar Hacks: Full Orbit.</p>
+      <ul>
+        <li><a href="https://github.com/amaylvia-gitseries/blast-radius">Source code on GitHub</a></li>
+        <li><a href="https://developers.stellar.org/docs/learn/fundamentals/transactions/signatures-multisig">Stellar docs: signatures and multisig</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>

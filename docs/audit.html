@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check an account | Blast Radius</title>
+  <meta name="description" content="Check who can move funds from a Stellar account.">
+  <link rel="preload" href="assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="audit">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Blast Radius</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="audit.html" aria-current="page">Audit</a>
+        <a href="why.html">Why</a>
+        <a href="how-it-works.html">How it works</a>
+        <a href="examples.html">Examples</a>
+        <a href="limits.html">Limits</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap">
+      <div class="page-head">
+        <h1>Check an account</h1>
+        <p class="lede">Enter an address to read its signers, thresholds and balances from the ledger. Add tokens and spenders to check allowances.</p>
+      </div>
+    </div>
+    <div class="wrap page-body">
+      <form id="check-form" novalidate style="max-width:760px">
+        <div class="form-row">
+          <div class="field">
+            <label for="account">Account address</label>
+            <input id="account" name="account" class="address" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="G..." aria-describedby="account-error">
+            <p class="field-error" id="account-error" data-error-for="account" hidden></p>
+          </div>
+          <div class="field">
+            <label for="network">Network</label>
+            <select id="network" name="network">
+              <option value="testnet">Testnet</option>
+              <option value="mainnet">Mainnet</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" id="rpc-field" hidden>
+          <label for="rpc">RPC server address</label>
+          <input id="rpc" name="rpc" type="url" autocomplete="off" spellcheck="false" placeholder="https://" aria-describedby="rpc-error rpc-hint">
+          <p class="hint" id="rpc-hint">Mainnet has no public Stellar RPC server, so use your own or a provider's. Testnet uses the public one when this is empty.</p>
+          <p class="field-error" id="rpc-error" data-error-for="rpc" hidden></p>
+        </div>
+        <details class="more" id="more">
+          <summary>Token allowances and trusted keys</summary>
+          <div class="field">
+            <label for="tokens">Tokens</label>
+            <textarea id="tokens" name="tokens" class="keys" spellcheck="false" placeholder="native&#10;USDC:GA5Z...&#10;C..." aria-describedby="tokens-hint tokens-error"></textarea>
+            <p class="hint" id="tokens-hint">One per line: native, CODE:ISSUER, or a contract address starting with C.</p>
+            <p class="field-error" id="tokens-error" data-error-for="tokens" hidden></p>
+          </div>
+          <div class="field">
+            <label for="spenders">Spenders</label>
+            <textarea id="spenders" name="spenders" class="keys" spellcheck="false" placeholder="G... or C..." aria-describedby="spenders-hint spenders-error"></textarea>
+            <p class="hint" id="spenders-hint">Accounts or contracts that might hold an allowance. Every token is checked against every spender. Spenders you leave out are not checked.</p>
+            <p class="field-error" id="spenders-error" data-error-for="spenders" hidden></p>
+          </div>
+          <div class="field">
+            <label for="trusted">Keys you trust</label>
+            <textarea id="trusted" name="trusted" class="keys" spellcheck="false" placeholder="G..." aria-describedby="trusted-hint trusted-error"></textarea>
+            <p class="hint" id="trusted-hint">Your own backup or co-signing keys. They are listed as information instead of as a risk.</p>
+            <p class="field-error" id="trusted-error" data-error-for="trusted" hidden></p>
+          </div>
+        </details>
+        <button class="button" id="submit" type="submit">Check account</button>
+      </form>
+
+      <div class="status" id="status" aria-live="polite" hidden></div>
+      <div id="result"></div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Blast Radius reads public Stellar ledger data and nothing else. It never asks for a secret key and has no server of its own. Built for Stellar Hacks: Full Orbit.</p>
+      <ul>
+        <li><a href="https://github.com/amaylvia-gitseries/blast-radius">Source code on GitHub</a></li>
+        <li><a href="https://developers.stellar.org/docs/learn/fundamentals/transactions/signatures-multisig">Stellar docs: signatures and multisig</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>

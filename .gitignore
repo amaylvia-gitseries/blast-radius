@@ -1,0 +1,4 @@
+node_modules/
+demo-keys.testnet.json
+*.log
+.DS_Store

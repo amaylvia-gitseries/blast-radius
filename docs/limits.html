@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limits | Blast Radius</title>
+  <meta name="description" content="What Blast Radius does not check.">
+  <link rel="preload" href="assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="limits">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Blast Radius</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="audit.html">Audit</a>
+        <a href="why.html">Why</a>
+        <a href="how-it-works.html">How it works</a>
+        <a href="examples.html">Examples</a>
+        <a href="limits.html" aria-current="page">Limits</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap">
+      <div class="page-head">
+        <h1>What Blast Radius does not do</h1>
+        <p class="lede">A clean report means nothing was flagged in what was checked. These are the edges of what is checked.</p>
+      </div>
+    </div>
+    <div class="wrap page-body">
+      <div class="prose">
+        <h2 style="margin-top:0">It checks the spenders you name</h2>
+        <p>An allowance can only be read for a specific token and spender. Finding every spender means reading the token's past approval events, and Stellar RPC does not keep long history. Spenders you do not list are not checked, and the report says so every time.</p>
+
+        <h2>It reads classic account rules and standard token allowances</h2>
+        <p>That means signers, thresholds, balances and trustline flags, plus the SEP-41 allowance of a token. Smart wallets whose rules live in their own contract are not analysed.</p>
+
+        <h2>Allowance expiry is read from contract storage</h2>
+        <p>For Stellar Asset Contracts, the expiry comes from the ledger entry that holds the allowance. If it cannot be read, the report shows "expiry not read" and still shows the amount.</p>
+
+        <h2>It builds the fix but never signs it</h2>
+        <p>The Audit page and the <code>fix</code> command build unsigned transactions that remove risky signers and revoke the allowances you listed. You sign and submit them yourself. They only cover what the report found, and they use the minimum network fee.</p>
+
+        <h2>Claimable balances are not checked</h2>
+        <p>Stellar's guide lists a claimable balance as one way to let an agent claim funds before a deadline. Finding them means looking up balances by claimant, which the ledger reads used here do not provide.</p>
+
+        <h2>The reserve is a default</h2>
+        <p>Spendable XLM assumes a base reserve of 0.5 XLM. If the network changes it, the spendable figure is off until the default is updated. The command line tool can override it.</p>
+
+        <h2>Mainnet needs your own RPC server</h2>
+        <p>The Stellar Development Foundation does not run a public mainnet RPC server, so this page does not guess one. Some providers refuse requests from web pages. The command line tool has no such limit.</p>
+
+        <h2>It has not been tried on mainnet</h2>
+        <p>The automated tests use built ledger data, and the Examples page lists a testnet run when one has been recorded. Nothing here has been checked against mainnet accounts.</p>
+
+        <h2>Nothing flagged does not mean safe</h2>
+        <p>Keys can be stolen and signers can be tricked. Contracts can have bugs. A report describes the rules on the ledger at one moment, and the rules can change in the next ledger.</p>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Blast Radius reads public Stellar ledger data and nothing else. It never asks for a secret key and has no server of its own. Built for Stellar Hacks: Full Orbit.</p>
+      <ul>
+        <li><a href="https://github.com/amaylvia-gitseries/blast-radius">Source code on GitHub</a></li>
+        <li><a href="https://developers.stellar.org/docs/learn/fundamentals/transactions/signatures-multisig">Stellar docs: signatures and multisig</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>

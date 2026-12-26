@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works | Blast Radius</title>
+  <meta name="description" content="How to read a Blast Radius report: rings, weights, thresholds and allowances.">
+  <link rel="preload" href="assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="how">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Blast Radius</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="audit.html">Audit</a>
+        <a href="why.html">Why</a>
+        <a href="how-it-works.html" aria-current="page">How it works</a>
+        <a href="examples.html">Examples</a>
+        <a href="limits.html">Limits</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap">
+      <div class="page-head">
+        <h1>How to read a report</h1>
+        <p class="lede">A short guide to the picture, the numbers behind it, and what each verdict means.</p>
+      </div>
+    </div>
+    <div class="wrap page-body">
+      <div class="prose">
+        <h2 id="picture" style="margin-top:0">The picture</h2>
+        <p>The account sits in the middle. Every key or spender that has any power over it is placed on a ring around it, and the closer to the middle, the more it can do.</p>
+        <ul>
+          <li><strong>Takes over.</strong> One key alone can change the signers and thresholds, or merge the account away. It can lock the owner out.</li>
+          <li><strong>Moves funds alone.</strong> One key alone can send payments, but cannot change who controls the account.</li>
+          <li><strong>Needs others.</strong> The key has weight, but not enough to act by itself.</li>
+          <li><strong>Pulls tokens.</strong> A spender holds an open allowance on a token, so it can take tokens without a new signature.</li>
+        </ul>
+        <p>The owner's own key is filled dark. A key you marked as trusted is green. Red squares can take the account over, orange diamonds can move funds or a whole token balance, and amber triangles hold a partial allowance. Plain outlined circles cannot act alone.</p>
+
+        <h2 id="weights">Weights and thresholds</h2>
+        <p>A Stellar account has a master key and can have extra signers. Each signer has a weight. Every operation needs signatures whose weights add up to at least the account's threshold for that kind of operation: low, medium or high.</p>
+        <p>Payments need the medium threshold. Changing signers or thresholds, and merging the account, need the high threshold. So Blast Radius calls a key "moves funds alone" when its weight on its own meets the medium threshold, and "takes over" when its weight on its own meets the high threshold.</p>
+        <p>The report also gives the smallest number of signers that must agree to send a payment. If no combination of signers reaches the threshold, it says the funds are locked.</p>
+
+        <h2 id="master">The master key is stored apart</h2>
+        <p>In the raw ledger entry, the list of extra signers does not include the master key. Its weight is the first byte of the thresholds field. A tool that reads only the signer list will miss the key that owns the account, and will miss the case where the owner has switched it off. Blast Radius reads the raw entry and counts the master key explicitly.</p>
+
+        <h2 id="allowances">Token allowances</h2>
+        <p>Tokens that follow the SEP-41 standard let an owner approve a spender for an amount, up to a ledger number after which the approval lapses. Until then the spender can pull tokens without asking the owner to sign again. An expired allowance counts as zero.</p>
+        <p>The report shows what the spender could take now: the smaller of the allowance and the owner's balance. An allowance far above any real balance is called unlimited. To revoke one, the owner calls <code>approve</code> on the token with amount 0 and expiration ledger 0, as Stellar's guide does.</p>
+        <p>Allowances can only be looked up for a token and spender pair that you name. See <a href="limits.html">the limits page</a> for why.</p>
+
+        <h2 id="worst">The worst case</h2>
+        <p>For every key or spender that can act without the owner, the report says the most it could take and for how long. A signer that can pay alone could take every spendable asset until it is removed. A spender with an allowance could take up to the smaller of the allowance and the balance, until the allowance expires. A signature and an allowance can reach the same funds, so the rows are never added together.</p>
+
+        <h2 id="fix">The fix</h2>
+        <p>The Audit page can build the transactions that remove the risky signers and revoke the open allowances. They are unsigned. Signing them in Stellar Lab or a wallet is done by you, with your own key. Removing a signer needs the high threshold, and revoking an allowance needs the medium threshold.</p>
+
+        <h2 id="verdicts">What the verdicts mean</h2>
+      </div>
+      <div class="table-wrap" style="max-width:68ch; margin-top:8px">
+        <table class="ruled">
+          <thead><tr><th scope="col">Verdict</th><th scope="col">When it appears</th></tr></thead>
+          <tbody>
+            <tr><td class="tone tone-critical">Critical</td><td>A key you did not mark as yours can take over the account, a hash(x) signer can act alone, or no combination of signers can send payments.</td></tr>
+            <tr><td class="tone tone-high">High risk</td><td>A key you did not mark as yours can send funds alone, or a spender can take a token's whole balance.</td></tr>
+            <tr><td class="tone tone-medium">Caution</td><td>A weaker signal: an issuer can claw back or freeze an asset you hold, a spender holds a partial allowance, or a hash(x) signer needs others to act.</td></tr>
+            <tr><td class="tone tone-trusted">Nothing flagged</td><td>Nothing was found in what was checked. This is never the same as safe.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <h2 id="sources">Sources</h2>
+        <ul>
+          <li><a href="https://developers.stellar.org/docs/tools/cli/agent-cli/guides/delegate-spending">Stellar documentation: delegate spending to an agent</a></li>
+          <li><a href="https://developers.stellar.org/docs/learn/fundamentals/transactions/signatures-multisig">Stellar documentation: signatures and multisig</a></li>
+          <li><a href="https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0041.md">SEP-41: token interface</a></li>
+        </ul>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Blast Radius reads public Stellar ledger data and nothing else. It never asks for a secret key and has no server of its own. Built for Stellar Hacks: Full Orbit.</p>
+      <ul>
+        <li><a href="https://github.com/amaylvia-gitseries/blast-radius">Source code on GitHub</a></li>
+        <li><a href="https://developers.stellar.org/docs/learn/fundamentals/transactions/signatures-multisig">Stellar docs: signatures and multisig</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>

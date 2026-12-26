@@ -1,0 +1,31 @@
+{
+  "account_id": "GBZXN7PIRZGNMHGA7MUUUF4GWPY5AYPV6LY4UV2GL6VJGIQRXFDNMADI",
+  "subentry_count": 1,
+  "num_sponsoring": 0,
+  "num_sponsored": 0,
+  "thresholds": {
+    "low_threshold": 1,
+    "med_threshold": 1,
+    "high_threshold": 1
+  },
+  "signers": [
+    {
+      "weight": 1,
+      "key": "GBZXN7PIRZGNMHGA7MUUUF4GWPY5AYPV6LY4UV2GL6VJGIQRXFDNMADI",
+      "type": "ed25519_public_key"
+    },
+    {
+      "weight": 1,
+      "key": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "type": "ed25519_public_key"
+    }
+  ],
+  "balances": [
+    {
+      "balance": "100.0000000",
+      "buying_liabilities": "0.0000000",
+      "selling_liabilities": "0.0000000",
+      "asset_type": "native"
+    }
+  ]
+}

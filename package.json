@@ -1,0 +1,29 @@
+{
+  "name": "blast-radius",
+  "version": "0.1.0",
+  "description": "Audit who can move money out of a Stellar account: signers, thresholds, clawback and token allowances, in plain English.",
+  "type": "module",
+  "bin": {
+    "blast-radius": "src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "audit": "node src/cli.js audit",
+    "build:web": "esbuild web/app.js --bundle --minify --format=esm --platform=browser --target=es2020 --outfile=docs/assets/app.js",
+    "demo": "node scripts/demo-testnet.js",
+    "demo:setup": "node scripts/demo-testnet.js --setup-only"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/public-sans": "^5.3.1",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "esbuild": "^0.28.2"
+  }
+}
