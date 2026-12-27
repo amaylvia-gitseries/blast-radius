@@ -1,5 +1,7 @@
 # Blast Radius: plan against the hackathon guideline
 
+> **Update, 27 December 2026.** This plan was written before the build. Since then the site became a single app on the Stellar Design System, with Audit and Examples screens, and the problem and limits text moved to the README. So the page names, the font list in section 3 and the Status column of the demo script below are out of date. The worst-case line, the fix builder and the testnet demo are built, and the testnet record is in [TESTNET-PROOF.md](TESTNET-PROOF.md).
+
 Written 24 Dec 2026, before more building. Each step of the guideline has a "done when" line, the status today, and the evidence or next action. Every research finding has a link.
 
 ## 1. Read the brief

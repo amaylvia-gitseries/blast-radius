@@ -63,7 +63,9 @@ body .muted { color: var(--sds-clr-gray-11); }
 
 /* Tables (the design system's Table) */
 .data-table { overflow-x: auto; }
-.data-table td, .data-table th { overflow-wrap: anywhere; }
+.data-table td { overflow-wrap: anywhere; }
+.data-table th { white-space: nowrap; }
+.data-table td.mono { white-space: nowrap; overflow-wrap: normal; }
 .data-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .tone-critical { color: var(--sds-clr-red-11); font-weight: 600; }
 .tone-high { color: var(--sds-clr-amber-11); font-weight: 600; }

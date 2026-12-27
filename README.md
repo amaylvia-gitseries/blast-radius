@@ -8,6 +8,40 @@ Built for Stellar Hacks: Full Orbit (14 to 29 December 2026). Read-only: it neve
 - Testnet record with transaction hashes: [TESTNET-PROOF.md](TESTNET-PROOF.md)
 - Demo script and research with links: [PLAN.md](PLAN.md)
 
+[![tests](https://github.com/amaylvia-gitseries/blast-radius/actions/workflows/test.yml/badge.svg)](https://github.com/amaylvia-gitseries/blast-radius/actions/workflows/test.yml)
+
+## Try it in a minute
+
+1. Open the [app](https://amaylvia-gitseries.github.io/blast-radius/). On the Audit screen, tap **Agent that can take over** to read a report. These saved examples run from files inside the app, not from the live network.
+2. Open the [testnet record](https://amaylvia-gitseries.github.io/blast-radius/#/examples). It lists real transactions on Stellar testnet, each opening in a public explorer.
+3. Audit the vault from that record [live](https://amaylvia-gitseries.github.io/blast-radius/#/audit?account=GCU5R3JGQSA3SAQN7JKWSA662NGTMWN35OGU7IW4UPD42H5NPAIXHGBL&network=testnet&token=native&spender=GCD2LO4RIQ7GX3LQX2T6FG4CWAMFEHNGJ6IXG45AT2AJBLIHRPCDGUMW). It reads the account from Stellar testnet. Testnet is reset from time to time, so if the account is gone, `npm run demo` makes a new one.
+
+![A saved example report: the verdict, the worst case and who is closest to the money](docs/screenshots/audit-report.png)
+
+![The testnet record: five real transactions, each linked to a public explorer](docs/screenshots/testnet-record.png)
+
+<img src="docs/screenshots/phone.png" alt="The same report on a phone" width="300">
+
+## Who it is for
+
+- Owners about to give an agent access to a Stellar account, or who gave it last month and lost track of what it can do.
+- Developers of agent wallets, who can check on the ledger that what they configured is what is there.
+- Anyone reviewing an agent setup who needs an answer that does not depend on trusting the app that created it.
+
+## Proof on Stellar testnet
+
+Real transactions, nothing mocked. Before the fix the audit says HIGH RISK, after it NOTHING FLAGGED. The full table, with the accounts and a command to repeat the audit, is in [TESTNET-PROOF.md](TESTNET-PROOF.md).
+
+| Step | Transaction |
+| --- | --- |
+| Create and fund the vault | [`cbd20cce...2795ca`](https://stellar.expert/explorer/testnet/tx/cbd20cceb18381397ef82d8cd656fc76734b670accc2ef33bf947411fe2795ca) |
+| Add the agent as a signer | [`fe9c77c7...32048e`](https://stellar.expert/explorer/testnet/tx/fe9c77c7c8f18cd10f6fd5cbf2e5904ac89f179efe5e300b56f7bac41b32048e) |
+| Approve a 50 XLM allowance | [`539b19e0...727fc7`](https://stellar.expert/explorer/testnet/tx/539b19e098dd73c96f963c37060a962f3d8f3c3d9ba27d0765c13576c3727fc7) |
+| Remove signer GCD2LO…GUMW | [`7d70144e...235816`](https://stellar.expert/explorer/testnet/tx/7d70144e4e7dc0990edefc51392073217166e101f4053de451695c9666235816) |
+| Revoke native allowance for GCD2LO…GUMW | [`653e00ce...a75a1b`](https://stellar.expert/explorer/testnet/tx/653e00ce26c081ca902930fd10dcb06aed064062fd57c8eecc7e20ef05a75a1b) |
+
+The allowance is on the native token's Stellar Asset Contract on testnet: `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`.
+
 ## The problem
 
 Agents now pay for things on Stellar, so the owner of the money has to give a program some power over it. Stellar's [delegate spending guide](https://developers.stellar.org/docs/tools/cli/agent-cli/guides/delegate-spending) lists five ways to do that and says each has a different worst case. Two of its warnings are the reason this exists:

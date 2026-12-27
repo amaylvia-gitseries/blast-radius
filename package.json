@@ -27,5 +27,18 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amaylvia-gitseries/blast-radius.git"
+  },
+  "homepage": "https://amaylvia-gitseries.github.io/blast-radius/",
+  "keywords": [
+    "stellar",
+    "soroban",
+    "security",
+    "audit",
+    "sep-41",
+    "agents"
+  ]
 }
