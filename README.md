@@ -62,7 +62,7 @@ Verdicts are CRITICAL, HIGH RISK, CAUTION or NOTHING FLAGGED. It never says "saf
 
 ## How to run
 
-Needs Node 18 or later.
+Needs Node 18 or later. No environment variables, API keys or secrets are needed to run it.
 
 ```sh
 npm install
