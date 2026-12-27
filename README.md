@@ -6,7 +6,6 @@ Built for Stellar Hacks: Full Orbit (14 to 29 December 2026). Read-only: it neve
 
 - App: https://amaylvia-gitseries.github.io/blast-radius/ (built on the [Stellar Design System](https://design-system.stellar.org/), dark theme by default)
 - Testnet record with transaction hashes: [TESTNET-PROOF.md](TESTNET-PROOF.md)
-- Demo script and research with links: [PLAN.md](PLAN.md)
 
 [![tests](https://github.com/amaylvia-gitseries/blast-radius/actions/workflows/test.yml/badge.svg)](https://github.com/amaylvia-gitseries/blast-radius/actions/workflows/test.yml)
 
