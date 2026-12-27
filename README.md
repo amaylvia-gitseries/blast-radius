@@ -53,7 +53,7 @@ The guide's answer is to run a command and read four hex bytes by hand. Blast Ra
 ## What it does
 
 1. **Reads the account** from the ledger over Stellar RPC: signers, thresholds, master key, balances, flags, trustlines.
-2. **Reads allowances** for each token and spender you name (SEP-41 `allowance`, with its expiry).
+2. **Reads allowances** for each token and spender you name (SEP-41 `allowance`, with its expiry), and **scans the account's recent `approve` events** to find spenders you did not name. The scan reaches only as far back as the RPC server keeps events (about 24 hours on public servers).
 3. **Shows the radius**: which keys take the account over, which can send funds alone, which need others, and which spenders can pull tokens.
 4. **States the worst case**: for each key or spender, the most it could take and for how long.
 5. **Builds the fix**: unsigned transactions that set risky signers to weight 0 and revoke open allowances (`approve` with amount 0 and expiration ledger 0). You sign them yourself in Stellar Lab or a wallet.
@@ -75,7 +75,10 @@ Audit an account on testnet:
 npm run audit -- G... --network testnet
 npm run audit -- G... --network testnet --token native --spender G...
 npm run audit -- G... --network testnet --json
+npm run audit -- G... --network testnet --no-discover   # skip the scan for unlisted spenders
 ```
+
+By default an audit also scans recent approvals made by the account and checks every spender it finds. Those rows are marked "found by scan".
 
 Build the fix (prints unsigned transactions; nothing is sent):
 
@@ -113,7 +116,8 @@ To host it, serve the `docs` folder (GitHub Pages: branch `main`, folder `/docs`
 
 ## What is not covered
 
-- Allowances are read only for the token and spender pairs you list. Finding unknown spenders is not built.
+- Unknown spenders are found only from approvals inside the RPC server's retained history (about 24 hours on public servers, at most 7 days). An older approval is found only if you list its token and spender. At most 25 scan-found pairs are read per audit.
+- Allowances for the pairs you list are read directly and are not limited by that window.
 - Claimable balances, the fifth pattern in Stellar's guide, are not checked.
 - Smart accounts (contract accounts) are not read. Only classic accounts and their signers.
 - Mainnet needs a user-supplied RPC and has not been tried.

@@ -113,10 +113,12 @@ export async function readAllowanceExpiry({ server, tokenId, owner, spender }) {
  * Read one owner -> spender allowance on one token, plus the owner's balance
  * so the real exposure (the smaller of the two) can be worked out.
  * Failures are recorded, not thrown, so one bad token does not hide the rest.
- * Pass `server` to also look up the expiry of open allowances.
+ * Pass `server` to also look up the expiry of open allowances. `knownExpiry`
+ * is a fallback for tokens whose storage cannot be read that way.
  */
 export async function readTokenAllowance({
   call, networkPassphrase, token, owner, spender, server = null,
+  knownExpiry = null, // { liveUntilLedger, latestLedger }, e.g. from the approval event
 }) {
   const tokenId = tokenContractId(token, networkPassphrase);
   const ownerArg = new Address(owner).toScVal();
@@ -156,6 +158,13 @@ export async function readTokenAllowance({
     } else {
       result.expiry = expiry;
     }
+  }
+
+  // Tokens we cannot read an expiry from directly: use the one the approval
+  // event announced, and say so.
+  if (!result.expiry && knownExpiry && result.allowance > 0n && knownExpiry.liveUntilLedger !== null) {
+    result.expiry = { ...knownExpiry, source: 'approval event' };
+    result.errors = result.errors.filter((e) => e.method !== 'expiry');
   }
   return result;
 }

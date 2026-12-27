@@ -3,7 +3,7 @@
 //
 //   blast-radius audit G... [--network testnet|mainnet] [--rpc URL]
 //                           [--token T --spender S ...] [--trust G...]
-//                           [--json] [--fail-on high|critical]
+//                           [--no-discover] [--json] [--fail-on high|critical]
 //   blast-radius audit --file account.json        (audit a saved account)
 //   blast-radius fix G... [same options]          (build unsigned fix transactions)
 
@@ -34,8 +34,9 @@ Usage
 
 fix reads the account, then prints unsigned transactions that remove risky
 signers and revoke open allowances. You sign them yourself, in Stellar Lab or a
-wallet. It never asks for a secret key. List the --token and --spender pairs
-whose allowances you want revoked.
+wallet. It never asks for a secret key. Open allowances it finds are revoked
+one transaction each: the pairs you list with --token and --spender, plus any
+the scan of recent approvals finds. Sign only the steps you want.
 
 Options
   --network <testnet|mainnet>  Network to read (default: testnet)
@@ -45,14 +46,18 @@ Options
   --spender <address>          Address that may have an allowance (repeat for more)
   --trust <G-address>          A signer key that is yours; shown as information
                                (repeat for more)
+  --no-discover                Skip the scan for spenders you did not list
   --base-reserve <xlm>         Base reserve in XLM (default 0.5)
   --file <path>                Read the account from a saved JSON file
   --json                       Print JSON instead of text
   --fail-on <high|critical>    Exit with code 1 at or above this level
   -h, --help                   Show this help
 
-Every --token is checked against every --spender. Only the pairs you list are
-checked; finding unknown spenders is not built yet.
+Every --token is checked against every --spender. Unless --no-discover is given,
+the tool also scans the account's recent approvals on the RPC server and checks
+every spender it finds. That scan only reaches as far back as the server keeps
+events (about 24 hours on public servers), so an older approval is found only if
+you list its --token and --spender.
 
 Exit codes: 0 done, 1 risk at or above --fail-on, 2 bad input or network error.`;
 
@@ -67,7 +72,7 @@ export function parseArgs(argv) {
   const opts = {
     command: null, account: null, network: 'testnet', rpc: null,
     tokens: [], spenders: [], trusted: [], baseReserve: null,
-    file: null, json: false, failOn: null, help: false,
+    file: null, json: false, failOn: null, help: false, discover: true,
   };
   const positional = [];
 
@@ -77,6 +82,8 @@ export function parseArgs(argv) {
       opts.help = true;
     } else if (arg === '--json') {
       opts.json = true;
+    } else if (arg === '--no-discover') {
+      opts.discover = false;
     } else if (VALUE_FLAGS.has(arg)) {
       const value = argv[i + 1];
       if (value === undefined || value.startsWith('--')) {
@@ -224,6 +231,7 @@ export async function main(argv, io = {}) {
       spenders: opts.spenders,
       trusted: opts.trusted,
       baseReserve: opts.baseReserve,
+      discover: opts.discover && !opts.file,
       onNetwork: () => { talkingToNetwork = true; },
     });
     if (opts.command === 'fix') {

@@ -4,7 +4,7 @@ import { Badge, Button, Card, Link, Notification, Textarea } from '@stellar/desi
 import { short } from '../../src/amounts.js';
 import { SEVERITY_ORDER } from '../../src/classic.js';
 import { removableSigners, revocableAllowances } from '../../src/fix.js';
-import { renderJson } from '../../src/report.js';
+import { renderJson, scanWindow } from '../../src/report.js';
 import { DataTable, Radius, withAddresses } from '../components.jsx';
 
 const VERDICT = {
@@ -48,14 +48,18 @@ function exposureRows(classic) {
   });
 }
 
+const SOURCE_WORDS = { listed: 'You listed it', scan: 'Found by scan', both: 'Listed, and found' };
+
 function allowanceRows(report) {
   return report.allowances.map((a) => {
     const token = a.symbol ?? short(a.tokenId);
-    if (a.status === 'unknown') return [token, mono(a.spender), '-', '-', '-', { text: 'Could not be read', tone: 'medium' }];
-    if (a.status === 'none') return [token, mono(a.spender), '0', '-', '-', 'No allowance'];
+    const source = SOURCE_WORDS[a.source] ?? '-';
+    if (a.status === 'unknown') return [token, mono(a.spender), '-', '-', '-', { text: 'Could not be read', tone: 'medium' }, source];
+    if (a.status === 'none') return [token, mono(a.spender), '0', '-', '-', 'No allowance', source];
     return [
       token, mono(a.spender), a.allowanceDisplay, a.exposureDisplay, a.expiryDisplay,
       { text: SEVERITY_WORDS[a.severity] ?? a.severity, tone: a.severity === 'info' ? 'trusted' : a.severity },
+      source,
     ];
   });
 }
@@ -129,12 +133,21 @@ function Keys({ report }) {
 }
 
 function Allowances({ report }) {
+  const scan = report.discovery ?? { ran: false };
+  const scanned = scan.ran && scan.ok;
+  const lookback = scanned ? `the last ${scanWindow(scan)}` : null;
+
   if (report.allowances.length === 0) {
     return (
       <div className="stack">
         <h2>Token allowances</h2>
-        <p>No token and spender pairs were listed, so no allowances were checked. Add them under "Token allowances and trusted keys" in the form above and run the audit again.</p>
-        <p className="muted">An allowance lets a spender pull tokens later without asking the owner to sign again. It can only be read for a named token and spender.</p>
+        {scanned && <p>The scan found no approvals made by this account in {lookback}, so there is no allowance to show.</p>}
+        {scan.ran && !scan.ok && <p>The scan for approvals failed ({scan.error}). To check a spender yourself, add its token and address under "Token allowances and trusted keys" in the form above and run the audit again.</p>}
+        {!scan.ran && <p>No token and spender pairs were listed, so no allowances were checked. Add them under "Token allowances and trusted keys" in the form above and run the audit again.</p>}
+        <p className="muted">
+          An allowance lets a spender pull tokens later without asking the owner to sign again. It can be read directly only for a named token and spender.
+          {scanned && ' The scan only reaches as far back as the RPC server keeps events, so an older approval is found only if you list its token and spender.'}
+        </p>
       </div>
     );
   }
@@ -142,8 +155,14 @@ function Allowances({ report }) {
     <div className="stack">
       <section>
         <h2>Token allowances</h2>
-        <p className="muted">A spender with an allowance can pull tokens later without asking the owner to sign again. Only the pairs you listed were checked.</p>
-        <DataTable id="allowances" columns={['Token', 'Spender', 'Allowance', 'Can pull', 'Expiry', 'Status']} rows={allowanceRows(report)} />
+        <p className="muted">
+          A spender with an allowance can pull tokens later without asking the owner to sign again.
+          {scanned
+            ? ` Besides the pairs you listed, the scan looked at approvals made by this account in ${lookback}, as far back as the RPC server keeps events. An older approval is found only if you list its token and spender.`
+            : ' Only the pairs you listed were checked.'}
+        </p>
+        {scan.ran && !scan.ok && <Notification variant="warning" title="The scan for other spenders failed">{scan.error}. Only the pairs you listed were checked.</Notification>}
+        <DataTable id="allowances" columns={['Token', 'Spender', 'Allowance', 'Can pull', 'Expiry', 'Status', 'How found']} rows={allowanceRows(report)} />
         {report.allowances.some((a) => a.fix) && <p className="muted">To revoke an allowance, call approve on the token as the owner with amount 0 and expiration ledger 0.</p>}
       </section>
     </div>

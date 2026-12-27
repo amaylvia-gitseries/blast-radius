@@ -141,6 +141,7 @@ export async function auditLive(values) {
     tokens: values.tokens,
     spenders: values.spenders,
     trusted: values.trusted,
+    discover: true,
   });
   const buildFix = () => buildFixPlan({ report, networkPassphrase: network.passphrase, server });
   return { report, buildFix };

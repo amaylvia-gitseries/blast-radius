@@ -113,7 +113,7 @@ export default function AuditView({ params }) {
             />
             <Textarea
               id="spenders" name="spenders" fieldSize="md" label="Spenders to check" rows={2} value={form.spenders} onChange={set('spenders')}
-              note="One per line. Every token is checked against every spender. Spenders you leave out are not checked."
+              note="One per line. Every token is checked against every spender. Recent approvals made by this account are also found automatically; list a spender here to check an older one."
               error={errors.spenders} isError={Boolean(errors.spenders)}
             />
             <Textarea

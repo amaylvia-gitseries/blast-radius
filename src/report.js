@@ -64,7 +64,15 @@ function lowHeadline(classic) {
   return 'No extra key can move funds without your master key.';
 }
 
-export function buildReport({ network, classic, allowances = [], allowancesChecked = false, notes = [] }) {
+/** "24 hours" or "3 days": how far back the scan could look. */
+export function scanWindow(discovery) {
+  const h = discovery.windowHours;
+  return h >= 48 ? `${Math.round(h / 24)} days` : `${h} hour${h === 1 ? '' : 's'}`;
+}
+
+export function buildReport({
+  network, classic, allowances = [], allowancesChecked = false, notes = [], discovery = { ran: false },
+}) {
   const items = [];
   if (classic) {
     for (const w of classic.warnings) {
@@ -86,6 +94,7 @@ export function buildReport({ network, classic, allowances = [], allowancesCheck
   else if (topRank >= SEVERITY_ORDER.indexOf('medium')) level = 'medium';
 
   const unreadable = allowances.filter((a) => a.status === 'unknown');
+  const scanned = discovery.ran && discovery.ok;
   let headline;
   if (level === 'low') {
     headline = lowHeadline(classic);
@@ -93,9 +102,15 @@ export function buildReport({ network, classic, allowances = [], allowancesCheck
       headline += ' Token allowances were not checked.';
     } else if (unreadable.length > 0) {
       headline += ` ${unreadable.length} of ${allowances.length} allowance check(s) could not be read.`;
+    } else if (scanned && allowances.length === 0) {
+      headline += ` No approvals made by this account were found in the last ${scanWindow(discovery)}.`
+        + ' Older approvals were not searched.';
     } else if (allowances.every((a) => a.status === 'none')) {
-      headline += ` None of the ${allowances.length} token and spender pair(s) you asked about has an open allowance.`
-        + ' Spenders you did not list were not checked.';
+      headline += scanned
+        ? ` None of the ${allowances.length} token and spender pair(s) checked has an open allowance.`
+          + ` Approvals older than the last ${scanWindow(discovery)} were not searched.`
+        : ` None of the ${allowances.length} token and spender pair(s) you asked about has an open allowance.`
+          + ' Spenders you did not list were not checked.';
     }
   } else {
     headline = top.text;
@@ -108,8 +123,22 @@ export function buildReport({ network, classic, allowances = [], allowancesCheck
   if (allowances.some((a) => a.decimals === null)) {
     allNotes.push('Some token decimals could not be read, so amounts assume 7 decimals.');
   }
-  if (allowancesChecked) {
-    allNotes.push('Only the token and spender pairs you listed were checked. Finding unknown spenders is not built yet.');
+  if (scanned) {
+    allNotes.push(
+      `Looked for approvals made by this account in the last ${scanWindow(discovery)}, as far back as this RPC server keeps events.`
+      + ' An older approval is not found; list its token and spender to check it directly.',
+    );
+    if (discovery.newSpenders > 0) {
+      allNotes.push(`${discovery.newSpenders} spender(s) you did not list were found by that scan.`);
+    }
+    if (discovery.truncated || discovery.notRead > 0) {
+      allNotes.push('The scan stopped early because this account made many approvals, so some were not checked.');
+    }
+  } else if (discovery.ran) {
+    allNotes.push(`The scan for spenders you did not list failed (${discovery.error}).`
+      + (allowancesChecked ? ' Only the pairs you listed were checked.' : ''));
+  } else if (allowancesChecked) {
+    allNotes.push('Only the token and spender pairs you listed were checked; the scan for other spenders was not run.');
   }
   if (allowances.some((a) => a.errors.some((e) => e.method === 'expiry'))) {
     allNotes.push('For some allowances the expiry could not be read.');
@@ -135,6 +164,7 @@ export function buildReport({ network, classic, allowances = [], allowancesCheck
     worstCase: buildWorstCase(decoratedClassic, decoratedAllowances),
     classic: decoratedClassic,
     allowances: decoratedAllowances,
+    discovery,
     notes: allNotes,
   };
 }
@@ -170,7 +200,8 @@ function allowanceLine(a) {
   const d = decimalsOf(a);
   const parts = [`allowance ${formatUnits(a.allowance, d)}`];
   if (a.balance !== null) parts.push(`balance ${formatUnits(a.balance, d)}`);
-  return `  • ${name} → ${short(a.spender)}: can pull ${formatUnits(a.exposure, d)} ${name} (${parts.join(', ')}), ${describeExpiry(a.expiry)} [${a.severity}]`;
+  const found = a.source === 'scan' ? ', found by scan' : '';
+  return `  • ${name} → ${short(a.spender)}: can pull ${formatUnits(a.exposure, d)} ${name} (${parts.join(', ')}), ${describeExpiry(a.expiry)} [${a.severity}${found}]`;
 }
 
 export function renderText(report) {
