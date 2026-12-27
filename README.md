@@ -131,6 +131,7 @@ To host it, serve the `docs` folder (GitHub Pages: branch `main`, folder `/docs`
 - Dependencies: [`@stellar/stellar-sdk`](https://github.com/stellar/js-stellar-sdk) (Apache-2.0) for XDR and RPC, [`@stellar/design-system`](https://github.com/stellar/stellar-design-system) (Apache-2.0) and React for the interface, and [`esbuild`](https://esbuild.github.io/) to bundle the app.
 - Fonts, self-hosted, SIL Open Font License: Inter and Inconsolata (via Fontsource), the pair the design system uses.
 - Stellar's guide is paraphrased here, with links. It is not copied.
+- Blast Radius is an independent project made for the hackathon. It is not affiliated with or endorsed by the Stellar Development Foundation. It uses no Stellar logo; "Stellar" is named only to say which network it works with.
 
 ## Layout
 

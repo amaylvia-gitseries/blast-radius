@@ -68,7 +68,7 @@ export default function App() {
       </main>
 
       <Layout.Footer hideLegalLinks gitHubLink={REPO} gitHubLabel="Source on GitHub">
-        <span>Read-only. Reads public ledger data and never asks for a secret key.</span>
+        <span>Read-only. Reads public ledger data and never asks for a secret key. An independent project, not affiliated with or endorsed by the Stellar Development Foundation.</span>
       </Layout.Footer>
     </>
   );
