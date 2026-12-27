@@ -123,16 +123,50 @@ function approxHours(startLedger, latestLedger) {
   return Math.max(1, Math.round(((latestLedger - startLedger) * SECONDS_PER_LEDGER) / 3600));
 }
 
+// A public RPC server scans only a limited number of ledgers per getEvents call
+// (about 10,000, roughly 14 hours) and may return an empty page for the rest.
+// So the retained history is asked for in explicit ranges that stay under that
+// limit, instead of one request that is trusted to reach the end.
+const CHUNK_LEDGERS = 8000;
+const MAX_CHUNKS = 24; // about 11 days: more than the longest retention (7 days)
+const CONCURRENCY = 4;
+const MAX_FOLLOW_UPS = 20; // extra requests inside one range, if it holds many events
+
+/**
+ * Every matching event in [from, to). `to` is null for the last range, which
+ * runs up to the newest ledger. A full page means there may be more, so the
+ * next request starts at the last event's ledger (events are returned in
+ * ledger order; repeats are harmless because each approval is de-duplicated).
+ */
+async function scanRange(server, filters, from, to, limit) {
+  const events = [];
+  let start = from;
+  for (let round = 0; round <= MAX_FOLLOW_UPS; round += 1) {
+    const request = { filters, startLedger: start, limit };
+    if (to !== null) request.endLedger = to;
+    const response = await server.getEvents(request);
+    const batch = response.events ?? [];
+    events.push(...batch);
+    if (batch.length < limit) return { events, truncated: false };
+    const last = batch[batch.length - 1].ledger;
+    start = last > start ? last : start + 1;
+    if (to !== null && start >= to) return { events, truncated: false };
+  }
+  return { events, truncated: true };
+}
+
 /**
  * Scans the RPC server's retained history for approvals made by `owner`.
- * Returns { ok, error, found, window, truncated }. `found` has one entry per
- * token and spender: the most recent approval, not the current allowance
- * (read that afterwards, because it may have been used up or revoked).
+ * Returns { ok, error, found, window, truncated, eventsSeen }. `found` has one
+ * entry per token and spender: the most recent approval, not the current
+ * allowance (read that afterwards, because it may have been used up or revoked).
  */
 export async function discoverApprovals({
-  server, owner, pageSize = 200, maxPages = 10,
+  server, owner, pageSize = 200, chunkLedgers = CHUNK_LEDGERS, maxChunks = MAX_CHUNKS, concurrency = CONCURRENCY,
 }) {
-  const failed = (error) => ({ ok: false, error, found: [], window: null, truncated: false });
+  const failed = (error) => ({
+    ok: false, error, found: [], window: null, truncated: false, eventsSeen: 0,
+  });
   try {
     const health = await server.getHealth();
     const latest = Number(health.latestLedger);
@@ -143,23 +177,30 @@ export async function discoverApprovals({
     if (!Number.isFinite(latest)) {
       return failed('the RPC server did not say which ledgers it holds');
     }
-    const startLedger = Math.max(1, oldest + START_MARGIN);
+    // Stay clear of the oldest ledger, which moves as the server prunes.
+    let startLedger = Math.max(1, oldest + START_MARGIN);
+    const floor = latest - chunkLedgers * maxChunks;
+    if (startLedger < floor) startLedger = floor;
+
+    const ranges = [];
+    for (let from = startLedger; from <= latest; from += chunkLedgers) {
+      ranges.push({ from, to: from + chunkLedgers > latest ? null : from + chunkLedgers });
+    }
 
     const filters = approveFilters(owner);
     const events = [];
-    let cursor = null;
     let truncated = false;
-    for (let page = 0; page < maxPages; page += 1) {
-      const request = cursor
-        ? { filters, cursor, limit: pageSize }
-        : { filters, startLedger, limit: pageSize };
-      const response = await server.getEvents(request);
-      const batch = response.events ?? [];
-      events.push(...batch);
-      if (batch.length === 0 || !response.cursor || response.cursor === cursor) break;
-      cursor = response.cursor;
-      if (page === maxPages - 1) truncated = true;
-    }
+    let next = 0;
+    const worker = async () => {
+      while (next < ranges.length) {
+        const range = ranges[next];
+        next += 1;
+        const result = await scanRange(server, filters, range.from, range.to, pageSize);
+        events.push(...result.events);
+        if (result.truncated) truncated = true;
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(concurrency, ranges.length) }, worker));
 
     return {
       ok: true,
@@ -167,6 +208,7 @@ export async function discoverApprovals({
       found: latestApprovals(events, owner),
       window: { startLedger, oldestLedger: oldest, latestLedger: latest, approxHours: approxHours(startLedger, latest) },
       truncated,
+      eventsSeen: events.length,
     };
   } catch (error) {
     return failed(error.message);

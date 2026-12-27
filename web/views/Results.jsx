@@ -5,7 +5,7 @@ import { short } from '../../src/amounts.js';
 import { SEVERITY_ORDER } from '../../src/classic.js';
 import { removableSigners, revocableAllowances } from '../../src/fix.js';
 import { renderJson, scanWindow } from '../../src/report.js';
-import { DataTable, Radius, withAddresses } from '../components.jsx';
+import { DataTable, PowerLevels, withAddresses } from '../components.jsx';
 
 const VERDICT = {
   critical: { title: 'Critical', variant: 'error' },
@@ -72,6 +72,10 @@ function Overview({ report }) {
     : [];
   return (
     <div className="stack">
+      <section>
+        <h2>Who has power over this account</h2>
+        <PowerLevels report={report} />
+      </section>
       {worst.length > 0 && (
         <section>
           <h2>Worst case if a key or spender leaks</h2>
@@ -79,10 +83,6 @@ function Overview({ report }) {
           <DataTable id="worst" columns={['Key or spender', 'Power', 'Could take', 'For how long']} rows={worst} />
         </section>
       )}
-      <section className="radius-section">
-        <h2>Who is closest to the money</h2>
-        <Radius report={report} />
-      </section>
       <section>
         <h2>Warnings and fixes</h2>
         {findings.length === 0

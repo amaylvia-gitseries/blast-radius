@@ -6,6 +6,7 @@ Built for Stellar Hacks: Full Orbit (14 to 29 December 2026). Read-only: it neve
 
 - App: https://amaylvia-gitseries.github.io/blast-radius/ (built on the [Stellar Design System](https://design-system.stellar.org/), dark theme by default)
 - Testnet record with transaction hashes: [TESTNET-PROOF.md](TESTNET-PROOF.md)
+- Demo script and research with links: [PLAN.md](PLAN.md)
 
 [![tests](https://github.com/amaylvia-gitseries/blast-radius/actions/workflows/test.yml/badge.svg)](https://github.com/amaylvia-gitseries/blast-radius/actions/workflows/test.yml)
 
@@ -15,7 +16,7 @@ Built for Stellar Hacks: Full Orbit (14 to 29 December 2026). Read-only: it neve
 2. Open the [testnet record](https://amaylvia-gitseries.github.io/blast-radius/#/examples). It lists real transactions on Stellar testnet, each opening in a public explorer.
 3. Audit the vault from that record [live](https://amaylvia-gitseries.github.io/blast-radius/#/audit?account=GCU5R3JGQSA3SAQN7JKWSA662NGTMWN35OGU7IW4UPD42H5NPAIXHGBL&network=testnet&token=native&spender=GCD2LO4RIQ7GX3LQX2T6FG4CWAMFEHNGJ6IXG45AT2AJBLIHRPCDGUMW). It reads the account from Stellar testnet. Testnet is reset from time to time, so if the account is gone, `npm run demo` makes a new one.
 
-![A saved example report: the verdict, the worst case and who is closest to the money](docs/screenshots/audit-report.png)
+![A saved example report: the verdict and who has power over the account](docs/screenshots/audit-report.png)
 
 ![The testnet record: five real transactions, each linked to a public explorer](docs/screenshots/testnet-record.png)
 
@@ -54,7 +55,7 @@ The guide's answer is to run a command and read four hex bytes by hand. Blast Ra
 
 1. **Reads the account** from the ledger over Stellar RPC: signers, thresholds, master key, balances, flags, trustlines.
 2. **Reads allowances** for each token and spender you name (SEP-41 `allowance`, with its expiry), and **scans the account's recent `approve` events** to find spenders you did not name. The scan reaches only as far back as the RPC server keeps events (about 24 hours on public servers).
-3. **Shows the radius**: which keys take the account over, which can send funds alone, which need others, and which spenders can pull tokens.
+3. **Shows who has power**: four labelled boxes, strongest first: who can take the account over, who can move money alone, who can act only together with others, and which spenders can pull tokens. Each key is named (the owner's master key, an extra signer, a spender) with its weight or allowance.
 4. **States the worst case**: for each key or spender, the most it could take and for how long.
 5. **Builds the fix**: unsigned transactions that set risky signers to weight 0 and revoke open allowances (`approve` with amount 0 and expiration ledger 0). You sign them yourself in Stellar Lab or a wallet.
 
@@ -135,7 +136,7 @@ To host it, serve the `docs` folder (GitHub Pages: branch `main`, folder `/docs`
 
 ```
 src/        audit logic (classic accounts, allowances, worst case, fix builder), CLI
-web/        the React app: screens, results tabs, radius diagram, audit client
+web/        the React app: screens, results tabs, power levels, audit client
 docs/       the built app, served as static files
 scripts/    demo-testnet.js, the live testnet run
 test/       tests

@@ -154,6 +154,7 @@ function summarizeDiscovery(discovery, pairs) {
     windowHours: discovery.window?.approxHours ?? null,
     oldestLedger: discovery.window?.oldestLedger ?? null,
     latestLedger: discovery.window?.latestLedger ?? null,
+    eventsSeen: discovery.eventsSeen ?? 0,
     approvalsSeen: discovery.found.length,
     newSpenders: scanOnly,
     notRead: Math.max(0, discovery.found.length - pairs.filter((p) => p.approval).length),

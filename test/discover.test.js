@@ -24,7 +24,7 @@ const addr = (a) => new Address(a).toScVal();
 /** An RPC event as the SDK hands it back. Data is [amount, live_until_ledger]. */
 function approval({
   token = TOKEN, owner = OWNER, spender = AGENT, amount = 50_000_000n, until = 17_000,
-  ledger = 100, id = null, asset = null, name = 'approve', data = null,
+  ledger = 17_500, id = null, asset = null, name = 'approve', data = null,
 }) {
   const topic = [sym(name), addr(owner), addr(spender)];
   if (asset) topic.push(nativeToScVal(asset, { type: 'string' }));
@@ -40,21 +40,32 @@ function approval({
   };
 }
 
-/** Serves getHealth and getEvents; events come back `pageSize` at a time via cursors. */
-function fakeEventServer(events, { oldest = 1_000, latest = 18_000, pageSize = 2 } = {}) {
-  const server = {
+/**
+ * Serves getHealth and getEvents the way a public RPC server does: a request
+ * with endLedger covers [startLedger, endLedger); one without it scans only
+ * `scanLimit` ledgers and then stops, without saying there is more. It also
+ * refuses a start before the oldest retained ledger.
+ */
+function fakeEventServer(events, { oldest = 1_000, latest = 18_000, scanLimit = 10_000 } = {}) {
+  return {
     requests: [],
     async getHealth() {
       return { status: 'healthy', latestLedger: latest, oldestLedger: oldest, ledgerRetentionWindow: 17_280 };
     },
     async getEvents(request) {
       this.requests.push(request);
-      const from = request.cursor ? Number(request.cursor) : 0;
-      const batch = events.slice(from, from + pageSize);
-      return { events: batch, cursor: String(from + batch.length), latestLedger: latest, oldestLedger: oldest };
+      const from = request.startLedger;
+      if (request.cursor) throw new Error('this fake does not support cursors');
+      if (!(from >= oldest && from <= latest)) throw new Error('startLedger must be within the ledger range');
+      if (request.endLedger && request.endLedger - from > scanLimit) throw new Error('range too wide');
+      const to = request.endLedger ?? Math.min(from + scanLimit, latest + 1);
+      const hits = events
+        .filter((e) => e.ledger >= from && e.ledger < to)
+        .sort((x, y) => (x.id < y.id ? -1 : 1))
+        .slice(0, request.limit ?? 100);
+      return { events: hits, cursor: 'unused', latestLedger: latest, oldestLedger: oldest };
     },
   };
-  return server;
 }
 
 test('approveFilters asks for both the 3-topic and the 4-topic approve shapes, for this owner only', () => {
@@ -122,34 +133,58 @@ test('two approvals in one ledger: the later event wins', () => {
   assert.equal(latest[0].amount, 2n);
 });
 
-test('discoverApprovals starts just after the oldest retained ledger and reports the window', async () => {
+test('discoverApprovals asks for the whole retained window in ranges the server can scan', async () => {
   const server = fakeEventServer([approval({})], { oldest: 1_000, latest: 18_000 });
   const result = await discoverApprovals({ server, owner: OWNER });
   assert.equal(result.ok, true);
-  assert.equal(server.requests[0].startLedger, 1_020);
   assert.equal(result.window.oldestLedger, 1_000);
   assert.equal(result.window.latestLedger, 18_000);
+  assert.equal(result.window.startLedger, 1_020);
   assert.equal(result.window.approxHours, 24); // 16,980 ledgers x 5 s
+  const sorted = [...server.requests].sort((a, b) => a.startLedger - b.startLedger);
+  assert.equal(sorted[0].startLedger, 1_020);
+  for (let i = 0; i < sorted.length - 1; i += 1) {
+    assert.equal(sorted[i].endLedger, sorted[i + 1].startLedger, 'ranges are contiguous');
+    assert.ok(sorted[i].endLedger - sorted[i].startLedger <= 10_000);
+  }
+  assert.equal(sorted.at(-1).endLedger, undefined, 'the last range runs to the newest ledger');
   assert.equal(result.found.length, 1);
 });
 
-test('discoverApprovals follows the cursor until a page is empty', async () => {
-  const events = [1, 2, 3, 4, 5].map((n) => approval({ ledger: 100 + n, spender: contractId(20 + n) }));
-  const server = fakeEventServer(events, { pageSize: 2 });
+test('an approval deep in the window is found even though one open request would not reach it', async () => {
+  // The server scans only 10,000 ledgers from the start of a request that has no end,
+  // so a single request from the oldest ledger would miss ledger 17,900.
+  const server = fakeEventServer([approval({ ledger: 17_900 })], { oldest: 1_000, latest: 18_000 });
+  const single = await server.getEvents({ filters: [], startLedger: 1_020, limit: 200 });
+  assert.equal(single.events.length, 0);
+  const result = await discoverApprovals({ server, owner: OWNER });
+  assert.equal(result.found.length, 1);
+  assert.equal(result.found[0].ledger, 17_900);
+});
+
+test('a range with more events than one page is read to the end', async () => {
+  const events = [1, 2, 3, 4, 5].map((n) => approval({ ledger: 17_000 + n, spender: contractId(20 + n) }));
+  const server = fakeEventServer(events);
   const result = await discoverApprovals({ server, owner: OWNER, pageSize: 2 });
   assert.equal(result.found.length, 5);
   assert.equal(result.truncated, false);
-  assert.ok(server.requests[0].startLedger);
-  assert.equal(server.requests[1].startLedger, undefined);
-  assert.equal(server.requests[1].cursor, '2');
+  assert.equal(result.eventsSeen >= 5, true);
 });
 
-test('hitting the page limit is reported as truncated', async () => {
-  const events = [1, 2, 3, 4, 5, 6].map((n) => approval({ ledger: 100 + n, spender: contractId(20 + n) }));
-  const server = fakeEventServer(events, { pageSize: 2 });
-  const result = await discoverApprovals({ server, owner: OWNER, pageSize: 2, maxPages: 2 });
+test('too many follow-up requests inside one range is reported as truncated', async () => {
+  const events = Array.from({ length: 40 }, (_, n) => approval({ ledger: 17_001 + n, spender: contractId(30 + n) }));
+  const result = await discoverApprovals({ server: fakeEventServer(events), owner: OWNER, pageSize: 1 });
   assert.equal(result.truncated, true);
-  assert.equal(result.found.length, 4);
+  assert.ok(result.found.length > 0);
+});
+
+test('the scan never looks further back than its range limit, and the window says so', async () => {
+  const server = fakeEventServer([approval({ ledger: 17_900 })], { oldest: 1_000, latest: 18_000 });
+  const result = await discoverApprovals({ server, owner: OWNER, chunkLedgers: 1_000, maxChunks: 3 });
+  assert.equal(result.window.startLedger, 15_000);
+  assert.equal(result.window.approxHours, 4);
+  assert.equal(server.requests.length, 4);
+  assert.equal(result.found.length, 1);
 });
 
 test('a failing server gives { ok: false } instead of throwing', async () => {
@@ -159,7 +194,7 @@ test('a failing server gives { ok: false } instead of throwing', async () => {
   assert.match(result.error, /connection refused/);
   assert.deepEqual(result.found, []);
 
-  const rejects = { getHealth: async () => ({ latestLedger: 5, oldestLedger: 1 }), getEvents: async () => { throw new Error('startLedger must be within range'); } };
+  const rejects = { getHealth: async () => ({ latestLedger: 50, oldestLedger: 1 }), getEvents: async () => { throw new Error('startLedger must be within range'); } };
   assert.match((await discoverApprovals({ server: rejects, owner: OWNER })).error, /within range/);
   const noHealth = { getHealth: async () => ({}) };
   assert.equal((await discoverApprovals({ server: noHealth, owner: OWNER })).ok, false);
@@ -171,7 +206,7 @@ function auditServer(events, extra = {}) {
   const ledger = fakeLedgerServer([
     [accountKey(OWNER), accountData({ id: OWNER, balance: '500000000', thresholds: [1, 1, 1, 1] })],
   ], 18_000);
-  return Object.assign(ledger, fakeEventServer(events, { pageSize: 50 }), extra, { calls: [] });
+  return Object.assign(ledger, fakeEventServer(events), extra, { calls: [] });
 }
 
 const TABLE = {
@@ -263,7 +298,7 @@ test('discovery is off unless asked for, and never runs on a saved file', async 
 });
 
 test('only a limited number of found pairs are read, and the report says so', async () => {
-  const events = Array.from({ length: 30 }, (_, n) => approval({ ledger: 100 + n, spender: contractId(40 + n) }));
+  const events = Array.from({ length: 30 }, (_, n) => approval({ ledger: 17_000 + n, spender: contractId(40 + n) }));
   const report = await audit(auditServer(events));
   assert.equal(report.allowances.length, 25);
   assert.equal(report.discovery.notRead, 5);

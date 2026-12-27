@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { Table } from '@stellar/design-system';
 
 import { short } from '../src/amounts.js';
-import { drawRadius, radiusCaption } from './radius-draw.js';
+import { powerLevels, powerSummary } from '../src/power.js';
 
 const ADDRESS = /G[A-Z2-7]{55}/g;
 
@@ -50,16 +50,39 @@ export function DataTable({ id, columns, rows, emptyMessage }) {
   );
 }
 
-/** The radius picture. The drawing is built with DOM calls, so it is mounted by ref. */
-export function Radius({ report }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    ref.current.replaceChildren(drawRadius(report));
-  }, [report]);
+/**
+ * Who has power over the account: four labelled boxes, strongest first, each
+ * listing the keys and spenders in it. Plain text and colour, no drawing.
+ */
+export function PowerLevels({ report }) {
+  const levels = powerLevels(report);
   return (
-    <figure className="radius">
-      <div ref={ref} />
-      <figcaption>{radiusCaption()}</figcaption>
-    </figure>
+    <div className="power">
+      <p className="power-summary">{powerSummary(levels)}</p>
+      <div className="levels">
+        {levels.map((level) => (
+          <section key={level.id} className={`level level-${level.tone}`} aria-label={level.title}>
+            <header className="level-head">
+              <h3>{level.title}</h3>
+              <span className="level-count" aria-label={`${level.members.length} listed`}>{level.members.length}</span>
+            </header>
+            <p className="muted">{level.note}</p>
+            {level.members.length === 0
+              ? <p className="level-empty">Nobody</p>
+              : (
+                <div className="chips">
+                  {level.members.map((m) => (
+                    <div key={`${m.key}-${m.who}-${m.detail}`} className={`chip chip-${m.tone}`}>
+                      <span className="mono" title={m.key}>{m.label}</span>
+                      <span className="chip-who">{m.who}</span>
+                      <span className="muted chip-detail">{m.detail}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+          </section>
+        ))}
+      </div>
+    </div>
   );
 }
