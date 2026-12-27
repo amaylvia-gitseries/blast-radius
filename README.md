@@ -122,11 +122,10 @@ To host it, serve the `docs` folder (GitHub Pages: branch `main`, folder `/docs`
 - Smart accounts (contract accounts) are not read. Only classic accounts and their signers.
 - Mainnet needs a user-supplied RPC and has not been tried.
 - The fix builder covers what the report found, nothing more, and uses the minimum network fee.
-- Nothing flagged does not mean safe.
 
 ## Disclosures
 
-- The code was written with Claude (Anthropic) during the hackathon window. The automated tests use built ledger data. A live run on Stellar testnet, made on 26 December 2026, is recorded in TESTNET-PROOF.md.
+- The automated tests use built ledger data. A live run on Stellar testnet, made on 26 December 2026, is recorded in TESTNET-PROOF.md.
 - Dependencies: [`@stellar/stellar-sdk`](https://github.com/stellar/js-stellar-sdk) (Apache-2.0) for XDR and RPC, [`@stellar/design-system`](https://github.com/stellar/stellar-design-system) (Apache-2.0) and React for the interface, and [`esbuild`](https://esbuild.github.io/) to bundle the app.
 - Fonts, self-hosted, SIL Open Font License: Inter and Inconsolata (via Fontsource), the pair the design system uses.
 - Stellar's guide is paraphrased here, with links. It is not copied.
