@@ -40,11 +40,12 @@ function signerTypeFromKey(key) {
 }
 
 function parseThresholdBytes(text) {
+  // No Buffer here: this also runs in the browser, which does not have it.
   let bytes;
   if (/^[0-9a-fA-F]{8}$/.test(text)) {
-    bytes = Buffer.from(text, 'hex');
+    bytes = Uint8Array.from(text.match(/../g), (pair) => parseInt(pair, 16));
   } else {
-    bytes = Buffer.from(text, 'base64');
+    bytes = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
   }
   if (bytes.length !== 4) {
     throw new Error(`Cannot read thresholds "${text}": expected 4 bytes (master, low, med, high)`);

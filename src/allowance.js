@@ -71,9 +71,9 @@ export function makeSimulatingCaller(server, networkPassphrase) {
 /**
  * Where the Stellar Asset Contract keeps an allowance: a temporary entry keyed
  * by ["Allowance", {from, spender}] whose lifetime is the allowance's expiry.
- * This layout comes from the contract's source; it has NOT been checked against a
- * live network from this build, so a miss is reported as "expiry not read",
- * never guessed.
+ * This layout comes from the contract's source. A run on Stellar testnet on
+ * 26 December 2026 read the expiry back correctly (see TESTNET-PROOF.md). A miss
+ * is still reported as "expiry not read", never guessed.
  */
 export function allowanceLedgerKey(tokenId, owner, spender) {
   const field = (name, address) => new xdr.ScMapEntry({

@@ -62,7 +62,7 @@ export async function fetchAccount(server, accountId) {
     sequence: String(a.seqNum),
     balance: String(a.balance),
     selling_liabilities: selling.toString(),
-    thresholds: Buffer.from(Array.from(a.thresholds.value)).toString('hex'),
+    thresholds: Array.from(a.thresholds.value, (b) => b.toString(16).padStart(2, '0')).join(''),
     signers: a.signers.map((s) => ({ key: SignerKey.encodeSignerKey(s.key), weight: s.weight })),
     num_sub_entries: a.numSubEntries,
     num_sponsoring: sponsoring,
